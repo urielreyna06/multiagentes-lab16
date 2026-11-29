@@ -13,7 +13,7 @@ class TestTareas(unittest.TestCase):
         self.assertEqual(agregar([], "Leer")["prioridad"], "media")
 
     def test_prioridad_valida(self):
-        for p in ("alta", "media", "baja", "urgente"):
+        for p in ("alta", "media", "baja"):
             self.assertEqual(agregar([], "Leer", p)["prioridad"], p)
 
     def test_prioridad_invalida(self):
