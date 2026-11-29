@@ -1,0 +1,43 @@
+## gh pr checks 2
+test	fail	6s	https://github.com/urielreyna06/multiagentes-lab16/actions/runs/46214100535/job/141194119908	
+delivery	skipping	0	https://github.com/urielreyna06/multiagentes-lab16/actions/runs/46214100535/job/141194157034	
+
+## gh run view --log-failed (run 46214100535)
+test	Run python -m unittest discover -s tests -v	﻿2026-11-29T02:04:58.7809205Z ##[group]Run python -m unittest discover -s tests -v
+^[[36;1mpython -m unittest discover -s tests -v^[[0m
+shell: /usr/bin/bash -e {0}
+env:
+  pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+##[endgroup]
+test_agregar (test_tareas.TestTareas.test_agregar) ... ok
+test_filtrar_por_prioridad (test_tareas.TestTareas.test_filtrar_por_prioridad) ... ok
+test_filtro_prioridad_invalida (test_tareas.TestTareas.test_filtro_prioridad_invalida) ... ok
+test_pendientes_regresion (test_tareas.TestTareas.test_pendientes_regresion) ... ok
+test_prioridad_invalida (test_tareas.TestTareas.test_prioridad_invalida) ... ok
+test_prioridad_por_defecto (test_tareas.TestTareas.test_prioridad_por_defecto) ... ok
+test_prioridad_valida (test_tareas.TestTareas.test_prioridad_valida) ... ERROR
+test_titulo_vacio (test_tareas.TestTareas.test_titulo_vacio) ... ok
+
+======================================================================
+ERROR: test_prioridad_valida (test_tareas.TestTareas.test_prioridad_valida)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/multiagentes-lab16/multiagentes-lab16/tests/test_tareas.py", line 17, in test_prioridad_valida
+    self.assertEqual(agregar([], "Leer", p)["prioridad"], p)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/multiagentes-lab16/multiagentes-lab16/tareas.py", line 11, in agregar
+    _validar_prioridad(prioridad)
+  File "/home/runner/work/multiagentes-lab16/multiagentes-lab16/tareas.py", line 5, in _validar_prioridad
+    raise ValueError("Prioridad inválida: use alta, media o baja")
+ValueError: Prioridad inválida: use alta, media o baja
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+FAILED (errors=1)
+##[error]Process completed with exit code 1.
