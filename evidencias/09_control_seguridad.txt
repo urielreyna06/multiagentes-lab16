@@ -1,0 +1,48 @@
+# Control de seguridad (paso 20) - 2026-11-28 20:55
+## Archivos revisados
+.github/workflows/ci.yml
+evidencias/00_desviaciones.md
+evidencias/01_plan.md
+evidencias/01_plan_intento1.md
+evidencias/01_plan_intento2.md
+evidencias/02_propuesta.md
+evidencias/02_propuesta_intento1.md
+evidencias/02_propuesta_intento2.md
+evidencias/03_revision.md
+evidencias/04_pruebas_linea_base.txt
+evidencias/05_llamada_mcp.txt
+evidencias/05b_inspector_intento.txt
+evidencias/06_pruebas_despues.txt
+evidencias/07_diff.txt
+evidencias/08_confrontacion_revision.md
+llamada_mcp.py
+mcp_requisitos.py
+multiagentes.py
+.gitignore
+tareas.py
+tests/test_tareas.py
+
+## Claves/tokens (ghp_, gho_, github_pat, sk-, AKIA, api_key, secret, passw, token, BEGIN PRIVATE)
+(sin coincidencias)
+
+## Datos personales (correo, nombre, ruta de usuario, telefonos)
+(sin coincidencias)
+
+## Comandos peligrosos (rm -rf, curl|sh, eval, exec, os.system, shell=True, --force, chmod 777)
+(sin coincidencias)
+
+## subprocess (uso esperado: comando fijo en revisar)
+multiagentes.py:2:import subprocess
+multiagentes.py:72:    pruebas = subprocess.run(
+
+## Alcance: git status --short
+ M tareas.py
+ M tests/test_tareas.py
+?? .github/
+?? evidencias/
+?? llamada_mcp.py
+?? mcp_requisitos.py
+?? multiagentes.py
+
+## git diff --check
+(sin problemas)

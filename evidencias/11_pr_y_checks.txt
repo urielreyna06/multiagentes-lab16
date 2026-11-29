@@ -1,0 +1,152 @@
+## gh pr view
+{"additions":1532,"baseRefName":"main","changedFiles":28,"checks":[{"conclusion":"SUCCESS","name":"test","status":"COMPLETED"},{"conclusion":"SKIPPED","name":"delivery","status":"COMPLETED"}],"comments":[{"author":"urielreyna06","body":"Respuesta del autor: observaciones 1 y 2 aceptadas como comportamiento intencional del alcance actual y documentadas en Riesgos; la 3 ya está declarada en evidencias/00_desviaciones.md. Sin cambios de código necesarios. Pruebas 8/8 y check test en verde; procedo al merge."}],"deletions":3,"headRefName":"feat/prioridad","number":1,"reviews":[{"author":"urielreyna06","body":"Revisión del propio autor (no hay otra pareja disponible; no sustituye la aprobación de otra persona).\n\nVerificado contra el requisito MCP:\n- Prioridad por defecto 'media', valores permitidos alta/media/baja y ValueError en otros casos: cubierto por test_prioridad_por_defecto, test_prioridad_valida y test_prioridad_invalida.\n- filtrar_por_prioridad existe y está probada (test_filtrar_por_prioridad).\n- API antigua conservada: agregar(tareas, titulo) y pendientes(tareas) (test_pendientes_regresion + las 2 pruebas base).\n- Check test en verde.\n\nObservaciones:\n1. Las prioridades distinguen mayúsculas ('Alta' se rechaza). Es coherente con el requisito literal; queda documentado como riesgo en la descripción, sin cambio de código.\n2. filtrar_por_prioridad también valida y lanza ValueError con una prioridad desconocida (test_filtro_prioridad_invalida). Va un poco más allá del requisito, pero es consistente con agregar.\n3. La propuesta del Implementador (LLM) no se aplicó: su pendientes filtraba solo 'media'. El código es de redacción manual.","state":"COMMENTED"}],"state":"OPEN","title":"Prioridades con revisión multiagente y CI","url":"https://github.com/urielreyna06/multiagentes-lab16/pull/1"}
+
+## gh pr checks
+delivery	skipping	0	https://github.com/urielreyna06/multiagentes-lab16/actions/runs/46213929289/job/141193595034	
+test	pass	5s	https://github.com/urielreyna06/multiagentes-lab16/actions/runs/46213929289/job/141193566559	
+
+## gh pr diff --stat (nombres)
+.github/workflows/ci.yml
+evidencias/00_desviaciones.md
+evidencias/01_plan.md
+evidencias/01_plan_intento1.md
+evidencias/01_plan_intento2.md
+evidencias/02_propuesta.md
+evidencias/02_propuesta_intento1.md
+evidencias/02_propuesta_intento2.md
+evidencias/03_revision.md
+evidencias/03_revision_ejecucion_captura.md
+evidencias/04_pruebas_linea_base.txt
+evidencias/05_llamada_mcp.txt
+evidencias/05b_inspector_intento.txt
+evidencias/06_pruebas_despues.txt
+evidencias/07_diff.txt
+evidencias/08_confrontacion_revision.md
+evidencias/09_control_seguridad.txt
+evidencias/10_descripcion_pr.md
+evidencias/capturas/01_linea_base.png
+evidencias/capturas/02_llamada_mcp.png
+evidencias/capturas/03_modo_proponer.png
+evidencias/capturas/04_pruebas_despues.png
+evidencias/capturas/05_modo_revisar.png
+llamada_mcp.py
+mcp_requisitos.py
+multiagentes.py
+tareas.py
+tests/test_tareas.py
+
+## gh pr diff (tareas.py y tests)
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+new file mode 100644
+index 0000000..69d8149
+--- /dev/null
++++ b/.github/workflows/ci.yml
+@@ -0,0 +1,30 @@
++name: Pruebas y entrega
++on:
++  pull_request:
++  push:
++    branches: [main]
++permissions:
++  contents: read
++jobs:
++  test:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v6
++      - uses: actions/setup-python@v5
++        with:
++          python-version: "3.12"
++      - run: python -m unittest discover -s tests -v
++  delivery:
++    needs: test
++    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v6
++      - run: |
++          python -m compileall -q tareas.py
++          mkdir -p paquete
++          cp tareas.py paquete/
++      - uses: actions/upload-artifact@v4
++        with:
++          name: paquete-lab
++          path: paquete/
+diff --git a/tareas.py b/tareas.py
+index e31b576..0a3bfe6 100644
+--- a/tareas.py
++++ b/tareas.py
+@@ -1,10 +1,21 @@
+-def agregar(tareas, titulo):
++PRIORIDADES = ("alta", "media", "baja")
++
++def _validar_prioridad(prioridad):
++    if prioridad not in PRIORIDADES:
++        raise ValueError("Prioridad inválida: use alta, media o baja")
++
++def agregar(tareas, titulo, prioridad="media"):
+     titulo = titulo.strip()
+     if not titulo:
+         raise ValueError("Título obligatorio")
+-    tarea = {"id": len(tareas) + 1, "titulo": titulo}
++    _validar_prioridad(prioridad)
++    tarea = {"id": len(tareas) + 1, "titulo": titulo, "prioridad": prioridad}
+     tareas.append(tarea)
+     return tarea
+ 
+ def pendientes(tareas):
+     return list(tareas)
++
++def filtrar_por_prioridad(tareas, prioridad):
++    _validar_prioridad(prioridad)
++    return [t for t in tareas if t["prioridad"] == prioridad]
+diff --git a/tests/test_tareas.py b/tests/test_tareas.py
+index 8c8492c..1758d5a 100644
+--- a/tests/test_tareas.py
++++ b/tests/test_tareas.py
+@@ -1,5 +1,5 @@
+ import unittest
+-from tareas import agregar, pendientes
++from tareas import agregar, pendientes, filtrar_por_prioridad
+ 
+ class TestTareas(unittest.TestCase):
+     def test_agregar(self):
+@@ -9,5 +9,38 @@ def test_titulo_vacio(self):
+         with self.assertRaises(ValueError):
+             agregar([], "   ")
+ 
++    def test_prioridad_por_defecto(self):
++        self.assertEqual(agregar([], "Leer")["prioridad"], "media")
++
++    def test_prioridad_valida(self):
++        for p in ("alta", "media", "baja"):
++            self.assertEqual(agregar([], "Leer", p)["prioridad"], p)
++
++    def test_prioridad_invalida(self):
++        tareas = []
++        with self.assertRaises(ValueError):
++            agregar(tareas, "Leer", "urgente")
++        self.assertEqual(tareas, [])
++
++    def test_filtrar_por_prioridad(self):
++        tareas = []
++        agregar(tareas, "A", "alta")
++        agregar(tareas, "B")
++        agregar(tareas, "C", "alta")
++        self.assertEqual([t["titulo"] for t in filtrar_por_prioridad(tareas, "alta")], ["A", "C"])
++        self.assertEqual([t["titulo"] for t in filtrar_por_prioridad(tareas, "media")], ["B"])
++        self.assertEqual(filtrar_por_prioridad(tareas, "baja"), [])
++
++    def test_filtro_prioridad_invalida(self):
++        with self.assertRaises(ValueError):
++            filtrar_por_prioridad([], "urgente")
++
++    def test_pendientes_regresion(self):
++        tareas = []
++        agregar(tareas, "A", "baja")
++        agregar(tareas, "B")
++        self.assertEqual(len(pendientes(tareas)), 2)
++        self.assertIsNot(pendientes(tareas), tareas)
++
+ if __name__ == "__main__":
+     unittest.main()
