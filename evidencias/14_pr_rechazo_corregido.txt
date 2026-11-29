@@ -1,0 +1,13 @@
+## gh pr checks 2 (tras corregir; run 46214168308)
+{"conclusion":"success","jobs":[{"conclusion":"success","name":"test"},{"conclusion":"skipped","name":"delivery"}]}
+
+## git diff main origin/test/rechazo -- tareas.py tests  (vacío = código idéntico a main)
+(fin del diff)
+
+completed	success	Prueba de rechazo: exigir prioridad no definida	Pruebas y entrega	test/rechazo	pull_request	46214168308	11s	2026-11-29T02:05:40Z
+completed	failure	Prueba de rechazo: exigir prioridad no definida	Pruebas y entrega	test/rechazo	pull_request	46214100535	9s	2026-11-29T02:04:53Z
+
+## salida de la prueba en el log del run verde
+##[group]GITHUB_TOKEN Permissions
+Ran 8 tests in 0.013s
+OK
